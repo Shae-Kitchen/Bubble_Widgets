@@ -3,6 +3,7 @@ import Launcher from "../pages/Launcher.vue";
 import Dashboard from "../pages/Dashboard.vue";
 import Braindump from "../pages/Braindump.vue";
 import Timer from "../pages/Timer.vue";
+import Todo from "../pages/To-do.vue";
 
 const routes = [
   {
@@ -24,6 +25,11 @@ const routes = [
     path: "/timer",
     name: "Timer",
     component: Timer,
+  },
+  {
+    path: "/todo",
+    name: "Todo",
+    component: Todo,
   },
 ];
 

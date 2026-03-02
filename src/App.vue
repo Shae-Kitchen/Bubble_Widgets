@@ -7,6 +7,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 const router = useRouter();
 const isMainWindow = ref(true);
 const isTauri = ref(false);
+const windowTitle = ref("");
 
 const windowConfigs = {
   dashboard: {
@@ -33,6 +34,14 @@ const windowConfigs = {
     height: 620,
     route: "/timer",
   },
+  todo: {
+    label: "todo",
+    title: "To-Do List",
+    url: "/todo",
+    width: 900,
+    height: 700,
+    route: "/todo",
+  },
 };
 
 onMounted(async () => {
@@ -51,15 +60,18 @@ onMounted(async () => {
 
     // If this is a non-main window, navigate to the correct route based on label
     if (!isMainWindow.value) {
+      // Set window title from config
+      const config = Object.values(windowConfigs).find(
+        (cfg) => cfg.label === current.label,
+      );
+      if (config) {
+        windowTitle.value = config.title;
+      }
       console.log(
         "Non-main window detected, navigating to route for label:",
         current.label,
       );
 
-      // Find the route for this window label
-      const config = Object.values(windowConfigs).find(
-        (cfg) => cfg.label === current.label,
-      );
       if (config && config.route) {
         console.log("Found config for", current.label, ":", config);
         console.log(
@@ -172,15 +184,25 @@ async function openWindow(key) {
             </button>
           </li>
           <li>
-            <a href="#" class="menu-link" data-tauri-drag-region="false"
-              >Contact</a
+            <button
+              type="button"
+              class="menu-link"
+              data-tauri-drag-region="false"
+              @click="openWindow('todo')"
             >
+              To-Do List
+            </button>
           </li>
         </ul>
       </div>
     </nav>
   </div>
   <main v-else class="window-content">
+    <!-- Child window draggable header -->
+    <div class="child-window-header" data-tauri-drag-region>
+      <h2 class="child-window-title">{{ windowTitle }}</h2>
+    </div>
+
     <!-- Child window content -->
     <router-view v-slot="{ Component }">
       <component :is="Component" v-if="Component" />
@@ -193,3 +215,31 @@ async function openWindow(key) {
     </router-view>
   </main>
 </template>
+
+<style scoped>
+.child-window-header {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--card-border);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  user-select: none;
+  -webkit-app-region: drag;
+  cursor: move;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.child-window-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-family: "Fraunces", serif;
+  letter-spacing: 0.02em;
+}
+</style>

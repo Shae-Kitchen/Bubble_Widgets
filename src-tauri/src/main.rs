@@ -2,5 +2,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    bubbleswidgets_lib::run()
+    bubblewidgetsm2_lib::run()
 }
+

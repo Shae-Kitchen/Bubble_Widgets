@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "bubbleswidgets",
+  "productName": "bubblewidgetsm2",
   "version": "0.1.0",
-  "identifier": "com.tauri-app.bubbleswidgets",
+  "identifier": "com.tauri-app.bubblewidgetsm2",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,14 +12,13 @@
   "app": {
     "windows": [
       {
-        "title": "bubbles widgets",
-        "width": 800,
-        "height": 400,
+        "title": "Bubble Widgets",
+        "width": 50,
+        "height": 260,
+        "center": true,
+        "resizable": false,
         "fullscreen": false,
-        "resizable": true,
-        "decorations": false,
-        "transparent": true,
-        "alwaysOnTop": true
+        "decorations": false
       }
     ],
     "security": {

@@ -1,6 +1,10 @@
 <script setup>
-import { ref, computed, onUnmounted } from "vue";
+import { ref, computed, watch } from "vue";
 import { useWindowResize } from "../composables/useWindowResize";
+import { useTimerState } from "../composables/useTimerState";
+import { formatTime } from "../utils/timeFormat";
+import { validateTimerMinutes } from "../utils/timeValidation";
+import { Play, Pause, RefreshCw, Plus } from "lucide-vue-next";
 
 console.log("[Timer.vue] Loading Timer widget...");
 
@@ -13,124 +17,147 @@ useWindowResize({
   padding: 40,
 });
 
-// Timer state
-const totalSeconds = ref(0); // Total seconds on the timer
-const isRunning = ref(false);
-let intervalId = null;
+// Timer state and control functions
+const { totalSeconds, isRunning, startTimer, pauseTimer, resetTimer } =
+  useTimerState();
+
+// UI state
+const minutesInput = ref("");
+const inputError = ref("");
+const formattedTimeInput = ref("");
+const isEditingFormattedTime = ref(false);
 
 // Computed display values
-const displayHours = computed(() => {
-  return Math.floor(totalSeconds.value / 3600);
-});
-
-const displayMinutes = computed(() => {
-  return Math.floor((totalSeconds.value % 3600) / 60);
-});
-
-const displaySeconds = computed(() => {
-  return totalSeconds.value % 60;
-});
-
 const formattedTime = computed(() => {
-  const h = String(displayHours.value).padStart(2, "0");
-  const m = String(displayMinutes.value).padStart(2, "0");
-  const s = String(displaySeconds.value).padStart(2, "0");
-  return `${h}:${m}:${s}`;
+  return formatTime(totalSeconds.value, "mm:ss");
 });
 
 // Timer functions
-function startTimer() {
-  if (isRunning.value) return;
-
-  isRunning.value = true;
-  intervalId = setInterval(() => {
-    if (totalSeconds.value > 0) {
-      totalSeconds.value--;
-    } else {
-      pauseTimer();
-      // Optional: play a sound or show notification when timer reaches 0
-      console.log("[Timer] Time's up!");
-    }
-  }, 1000);
-}
-
-function pauseTimer() {
-  isRunning.value = false;
-  if (intervalId) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
-}
-
 function addMinute() {
   totalSeconds.value += 60;
 }
 
-function resetTimer() {
-  pauseTimer();
-  totalSeconds.value = 0;
+function toggleTimer() {
+  if (isRunning.value) {
+    pauseTimer();
+    return;
+  }
+
+  startTimer();
 }
 
-// Cleanup on unmount
-onUnmounted(() => {
-  if (intervalId) {
-    clearInterval(intervalId);
+function setTimerFromFormattedTime(inputValue) {
+  const trimmed = String(inputValue || "").trim();
+
+  // Accepts MM:SS with numeric values only.
+  if (!/^\d{1,3}:\d{1,2}$/.test(trimmed)) {
+    inputError.value = "Use MM:SS format with numbers only";
+    console.log("[Timer] Invalid formatted time input. Task aborted.");
+    return false;
   }
-});
+
+  const [minsRaw, secsRaw] = trimmed.split(":");
+  const mins = Number(minsRaw);
+  const secs = Number(secsRaw);
+
+  if (!Number.isFinite(mins) || !Number.isFinite(secs)) {
+    inputError.value = "Time must contain numeric values only";
+    console.log("[Timer] Non-numeric formatted time detected. Task aborted.");
+    return false;
+  }
+
+  if (secs < 0 || secs > 59) {
+    inputError.value = "Seconds must be between 00 and 59";
+    console.log("[Timer] Invalid seconds range. Task aborted.");
+    return false;
+  }
+
+  totalSeconds.value = mins * 60 + secs;
+  inputError.value = "";
+  return true;
+}
+
+function commitFormattedTime() {
+  const isValid = setTimerFromFormattedTime(formattedTimeInput.value);
+  isEditingFormattedTime.value = false;
+
+  if (!isValid) {
+    formattedTimeInput.value = formattedTime.value;
+    return;
+  }
+
+  formattedTimeInput.value = formattedTime.value;
+}
+
+function setTimerMinutesFromInput(inputValue) {
+  const validation = validateTimerMinutes(inputValue);
+
+  if (!validation.isValid) {
+    inputError.value = validation.error;
+    return;
+  }
+
+  // Set timer and clear input
+  totalSeconds.value = validation.value * 60;
+  minutesInput.value = "";
+  inputError.value = "";
+}
+
+watch(
+  totalSeconds,
+  () => {
+    if (!isEditingFormattedTime.value) {
+      formattedTimeInput.value = formattedTime.value;
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
   <div class="timer-container" data-tauri-drag-region>
-    <div class="timer-display" data-tauri-drag-region>
-      {{ formattedTime }}
-    </div>
+    <input
+      id="formatted-time-input"
+      v-model="formattedTimeInput"
+      type="text"
+      inputmode="numeric"
+      class="timer-display timer-display-input"
+      @focus="isEditingFormattedTime = true"
+      @blur="commitFormattedTime"
+      @keyup.enter="commitFormattedTime"
+      data-tauri-drag-region="false"
+    />
 
     <div class="timer-controls">
       <button
-        @click="startTimer"
-        :disabled="isRunning"
-        class="control-btn play-btn"
-        :class="{ disabled: isRunning }"
+        @click="toggleTimer"
+        class="u-btn u-btn-accent"
         data-tauri-drag-region="false"
       >
-        ▶️ Play
+        <Pause v-if="isRunning" />
+        <Play v-else />
       </button>
 
       <button
-        @click="pauseTimer"
-        :disabled="!isRunning"
-        class="control-btn pause-btn"
-        :class="{ disabled: !isRunning }"
+        @click="resetTimer"
+        class="u-btn u-btn-sm u-btn-surface"
         data-tauri-drag-region="false"
       >
-        ⏸️ Pause
+        <RefreshCw />
       </button>
 
       <button
         @click="addMinute"
-        class="control-btn add-btn"
+        class="u-btn u-btn-sm u-btn-surface"
         data-tauri-drag-region="false"
       >
-        +1 Min
+        <Plus />
       </button>
     </div>
-
-    <button
-      @click="resetTimer"
-      class="reset-btn"
-      data-tauri-drag-region="false"
-    >
-      Reset
-    </button>
   </div>
 </template>
 
 <style scoped>
-/* Make container draggable */
-.timer-container {
-  -webkit-app-region: drag;
-}
-
 /* Make interactive elements non-draggable */
 button,
 input,
@@ -144,10 +171,10 @@ select {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px;
   background: var(--widget-gradient-main);
   min-height: 100%;
   gap: 24px;
+  -webkit-app-region: drag;
 }
 
 .timer-display {
@@ -163,6 +190,12 @@ select {
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
+.timer-display-input {
+  width: 100%;
+  max-width: 260px;
+  border: 1px solid var(--widget-border-2);
+}
+
 .timer-controls {
   display: flex;
   gap: 12px;
@@ -170,84 +203,38 @@ select {
   justify-content: center;
 }
 
-.control-btn {
-  padding: 12px 24px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  font-family: inherit;
+.timer-input-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
 }
 
-.play-btn {
-  background: #10b981;
+.timer-input-section label {
   color: var(--widget-text);
-}
-
-.play-btn:hover:not(.disabled) {
-  background: #059669;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-}
-
-.pause-btn {
-  background: #f59e0b;
-  color: var(--widget-text);
-}
-
-.pause-btn:hover:not(.disabled) {
-  background: #d97706;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-}
-
-.add-btn {
-  background: #3b82f6;
-  color: var(--widget-text);
-}
-
-.add-btn:hover {
-  background: #2563eb;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-}
-
-.control-btn.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.reset-btn {
-  padding: 8px 20px;
   font-size: 0.9rem;
   font-weight: 500;
-  background: var(--widget-surface-3);
-  color: var(--widget-text);
-  border: 1px solid var(--widget-border-2);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
 }
 
-.reset-btn:hover {
-  background: var(--widget-surface-5);
-  transform: translateY(-1px);
+.input-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}
+
+.minutes-input {
+  font-size: 1rem;
+  flex: 1;
+  max-width: 150px;
 }
 
 @media (max-width: 640px) {
   .timer-display {
     font-size: 3rem;
     padding: 20px 40px;
-  }
-
-  .control-btn {
-    padding: 10px 20px;
-    font-size: 1rem;
   }
 }
 </style>

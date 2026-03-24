@@ -165,7 +165,9 @@ async fn generate_tasks_with_ai(input: String) -> Result<Vec<AiTask>, String> {
 
     Ok(tasks)
 }
+    
 
+// DEFAULT ANDRIOD ENTRY POINT
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     load_env_once();

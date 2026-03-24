@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from "vue";
+import { formatTime } from "../utils/timeFormat";
+import { validateTimerMinutes } from "../utils/timeValidation";
 
 const distractionFreeMode = ref(false);
 const timedMode = ref(false);
@@ -8,9 +10,7 @@ const timeRemaining = ref(0);
 let timedWritingInterval = null;
 
 const timedDisplayTime = computed(() => {
-  const mins = Math.floor(timeRemaining.value / 60);
-  const secs = timeRemaining.value % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  return formatTime(timeRemaining.value, "mm:ss");
 });
 
 function enterFocusMode() {
@@ -22,9 +22,9 @@ function exitFocusMode() {
 }
 
 function setTimerMinutes(value) {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return;
-  timerMinutes.value = Math.min(60, Math.max(1, Math.round(parsed)));
+  const validation = validateTimerMinutes(value, 1, 60);
+  if (!validation.isValid) return;
+  timerMinutes.value = validation.value;
 }
 
 function startTimedWriting() {
@@ -106,7 +106,7 @@ const emit = defineEmits(["save-note"]);
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: all 200ms ease;
+  transition: all var(--widget-transition);
   backdrop-filter: blur(10px);
 }
 

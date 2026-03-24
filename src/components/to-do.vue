@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
+import { formatTimeEstimate } from "../utils/timeFormat";
 
 console.log("[To-do.vue] Loading Taskmaster widget...");
 
@@ -451,23 +452,6 @@ function clearCompleted() {
   }
 }
 
-// Update a task's priority.
-function setPriority(taskId, priority) {
-  const task = tasks.value.find((t) => t.id === taskId);
-  if (task) {
-    task.priority = priority;
-    saveToStorage();
-  }
-}
-
-// Format minutes into a readable string.
-function estimateToString(minutes) {
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
-}
-
 // Compute subtask completion percentage.
 function getProgressPercentage(task) {
   if (!task.subtasks || task.subtasks.length === 0) return 0;
@@ -616,7 +600,7 @@ onMounted(() => {
                       {{ task.category }}
                     </span>
                     <span v-if="showEstimates" class="badge estimate-badge">
-                      {{ estimateToString(task.estimate) }}
+                      {{ formatTimeEstimate(task.estimate) }}
                     </span>
                     <span
                       class="badge priority-badge"
@@ -883,21 +867,6 @@ h1 {
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 0.9rem;
-}
-
-/* Buttons */
-.btn {
-  font-family: var(--widget-font-ui);
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.btn:disabled:hover {
-  transform: none;
 }
 
 .btn-icon {

@@ -221,40 +221,36 @@ onUnmounted(() => {
 <template>
   <section class="listmaker-root" data-tauri-drag-region>
     <header class="listmaker-header" data-tauri-drag-region>
-        <h1>TBG</h1>
+      <h1>TBG</h1>
       <div class="stats" data-tauri-drag-region="false">
-              <button
-        class="widget-btn-base widget-btn-primary"
-        type="button"
-        @click="addItem"
-      >
-        <Plus :size="16" />
-      </button>
-      <button
-        class="widget-btn-base widget-btn-secondary"
-        type="button"
-        :disabled="items.length === 0"
-        @click="exportAsTxt"
-      >
-        <Download :size="16" />
-      </button>
-      <button
-        class="widget-btn-base widget-btn-secondary"
-        type="button"
-        :disabled="completedCount === 0"
-        @click="clearCompleted"
-      >
-        <Trash2 :size="16" />
-      </button>
-       <!-- <span>{{ pendingCount }} pending</span> -->
-       <!-- <span>{{ completedCount }} complete</span> -->
+        <button class="u-btn u-btn-light" type="button" @click="addItem">
+          <Plus :size="16" />
+        </button>
+        <button
+          class="u-btn u-btn-surface"
+          type="button"
+          :disabled="items.length === 0"
+          @click="exportAsTxt"
+        >
+          <Download :size="16" />
+        </button>
+        <button
+          class="u-btn u-btn-surface"
+          type="button"
+          :disabled="completedCount === 0"
+          @click="clearCompleted"
+        >
+          <Trash2 :size="16" />
+        </button>
+        <!-- <span>{{ pendingCount }} pending</span> -->
+        <!-- <span>{{ completedCount }} complete</span> -->
       </div>
     </header>
 
     <div class="composer" data-tauri-drag-region="false">
       <input
         v-model="newItemText"
-        class="widget-input-base composer-input"
+        class="u-input composer-input"
         type="text"
         placeholder="Add a new list item"
         @keydown.enter.prevent="addItem"
@@ -275,7 +271,7 @@ onUnmounted(() => {
         @dragend="onDragEnd"
       >
         <button
-          class="icon-btn"
+          class="u-btn u-btn-sm u-btn-surface icon-btn"
           type="button"
           :aria-label="item.completed ? 'Mark incomplete' : 'Mark complete'"
           @click="toggleItem(item.id)"
@@ -288,7 +284,7 @@ onUnmounted(() => {
           <template v-if="editingItemId === item.id">
             <input
               v-model="editingText"
-              class="widget-input-base edit-input"
+              class="u-input edit-input"
               type="text"
               @keydown.enter.prevent="saveEdit(item.id)"
               @keydown.esc.prevent="cancelEditing"
@@ -304,7 +300,7 @@ onUnmounted(() => {
         <div class="item-actions">
           <template v-if="editingItemId === item.id">
             <button
-              class="icon-btn"
+              class="u-btn u-btn-sm u-btn-surface icon-btn"
               type="button"
               :disabled="!editingText.trim()"
               aria-label="Save item"
@@ -313,7 +309,7 @@ onUnmounted(() => {
               <Save :size="16" />
             </button>
             <button
-              class="icon-btn"
+              class="u-btn u-btn-sm u-btn-surface icon-btn"
               type="button"
               aria-label="Cancel edit"
               @click="cancelEditing"
@@ -324,7 +320,7 @@ onUnmounted(() => {
 
           <template v-else>
             <button
-              class="icon-btn"
+              class="u-btn u-btn-sm u-btn-surface icon-btn"
               type="button"
               aria-label="Edit item"
               @click="startEditing(item)"
@@ -332,7 +328,7 @@ onUnmounted(() => {
               <Pencil :size="16" />
             </button>
             <button
-              class="icon-btn"
+              class="u-btn u-btn-sm u-btn-surface icon-btn"
               type="button"
               aria-label="Delete item"
               @click="deleteItem(item.id)"
@@ -406,7 +402,6 @@ onUnmounted(() => {
 
 .composer-input {
   border-radius: 10px;
-  padding: 10px 12px;
 }
 
 .status {
@@ -451,8 +446,6 @@ onUnmounted(() => {
 
 .edit-input {
   width: 100%;
-  border-radius: 8px;
-  padding: 8px;
 }
 
 .item-actions {
@@ -462,21 +455,11 @@ onUnmounted(() => {
 }
 
 .icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--widget-border-2);
-  background: var(--widget-surface-1);
-  color: var(--widget-text);
-  border-radius: 8px;
   width: 30px;
   height: 30px;
-  cursor: pointer;
-}
-
-.icon-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  padding: 0;
+  min-width: 30px;
+  gap: 0;
 }
 
 .drag-handle {
@@ -534,6 +517,5 @@ onUnmounted(() => {
   }
 }
 </style>
-
 
 <!-- I was thinking of adding in buttons that imput the text into an external API call to either a research focused AI or a dictionary of some sort. Need to research potentialsl APIs and how to integrate them. -->

@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { formatTime } from "../utils/timeFormat";
+import { validateTimerMinutes } from "../utils/timeValidation";
 
 const props = defineProps({
   viewMode: {
@@ -88,9 +90,7 @@ const timeRemaining = ref(0);
 let timedWritingInterval = null;
 
 const timedDisplayTime = computed(() => {
-  const mins = Math.floor(timeRemaining.value / 60);
-  const secs = timeRemaining.value % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  return formatTime(timeRemaining.value, "mm:ss");
 });
 
 function getRandomPrompt() {
@@ -125,9 +125,9 @@ function setPromptsEnabled(value) {
 }
 
 function setTimerMinutes(value) {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return;
-  emit("update:timerMinutes", Math.min(60, Math.max(1, Math.round(parsed))));
+  const validation = validateTimerMinutes(value, 1, 60);
+  if (!validation.isValid) return;
+  emit("update:timerMinutes", validation.value);
 }
 
 function enterFocusMode() {
@@ -163,7 +163,7 @@ function startTimedWriting() {
 
     if (timeRemaining.value <= 0) {
       stopTimedWriting();
-      alert("⏰ Time's up! Great work! Your thoughts have been captured.");
+      alert("Set Completed");       
     }
   }, 1000);
 }
@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
         <p class="prompt-text">💭 {{ currentPrompt }}</p>
         <button
           @click="getRandomPrompt"
-          class="btn-small widget-btn-small"
+          class="u-btn u-btn-sm u-btn-surface"
           data-tauri-drag-region="false"
         >
           🔄 New Prompt
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
         <span class="timer-display">⏱️ {{ timedDisplayTime }}</span>
         <button
           @click="stopTimedWriting"
-          class="btn-small widget-btn-small"
+          class="u-btn u-btn-sm u-btn-surface"
           data-tauri-drag-region="false"
         >
           Stop & Save
@@ -229,21 +229,21 @@ onBeforeUnmount(() => {
       <div class="quick-actions" v-if="!distractionFreeMode">
         <button
           @click="getRandomPrompt"
-          class="btn-small widget-btn-small"
+          class="u-btn u-btn-sm u-btn-surface"
           data-tauri-drag-region="false"
         >
           💡 Get Prompt
         </button>
         <button
           @click="enterFocusMode"
-          class="btn-small widget-btn-small"
+          class="u-btn u-btn-sm u-btn-surface"
           data-tauri-drag-region="false"
         >
           🎯 Focus Mode
         </button>
         <button
           @click="toggleSettings"
-          class="btn-small widget-btn-small"
+          class="u-btn u-btn-sm u-btn-surface"
           data-tauri-drag-region="false"
         >
           ⚙️ Settings
@@ -296,7 +296,7 @@ onBeforeUnmount(() => {
           type="number"
           min="1"
           max="60"
-          class="number-input"
+          class="u-input number-input"
           data-tauri-drag-region="false"
         />
         <span class="setting-hint">minutes</span>
@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
     <div v-if="distractionFreeMode" class="distraction-free-overlay">
       <button
         @click="exitFocusMode"
-        class="exit-focus-btn"
+        class="u-btn u-btn-sm u-btn-surface exit-focus-btn"
         data-tauri-drag-region="false"
       >
         ← Exit Focus Mode
@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
     <button
       v-if="viewMode === 'freeform' && !distractionFreeMode"
       @click="startTimedWriting"
-      class="floating-timed-btn"
+      class="u-btn u-btn-sm u-btn-surface floating-timed-btn"
       :class="{ active: timedMode }"
       data-tauri-drag-region="false"
     >
@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
   background: var(--widget-surface-3);
   font-size: 1.5rem;
   cursor: pointer;
-  transition: all 150ms ease;
+  transition: all var(--widget-transition-fast);
 }
 
 .mood-btn:hover {
@@ -480,10 +480,6 @@ onBeforeUnmount(() => {
   border-top: 1px solid var(--widget-border-1);
   flex-wrap: wrap;
   justify-content: center;
-}
-
-.btn-small {
-  font-size: 0.85rem;
 }
 
 .settings-panel {
@@ -536,11 +532,6 @@ onBeforeUnmount(() => {
 .number-input {
   width: 80px;
   padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--widget-border-1);
-  background: var(--widget-overlay-2);
-  color: var(--widget-text);
-  font-family: inherit;
 }
 
 .setting-hint {
@@ -559,46 +550,23 @@ onBeforeUnmount(() => {
 }
 
 .exit-focus-btn {
-  padding: 12px 24px;
   border-radius: 24px;
-  border: 1px solid var(--widget-border-2);
-  background: var(--widget-surface-2);
-  color: var(--widget-text);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: all 200ms ease;
   backdrop-filter: blur(10px);
 }
 
 .exit-focus-btn:hover {
-  background: var(--widget-surface-4);
-  color: var(--widget-text);
-  border-color: var(--widget-border-4);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
 .floating-timed-btn {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--widget-border-2);
-  background: var(--widget-surface-2);
-  color: var(--widget-text);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 200ms ease;
   backdrop-filter: blur(10px);
   z-index: 900;
 }
 
 .floating-timed-btn:hover {
-  background: var(--widget-surface-4);
   transform: translateY(-1px);
 }
 

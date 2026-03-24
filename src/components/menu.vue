@@ -118,7 +118,9 @@ function appendClipboardTextToListmaker(clipboardText) {
   const text = String(clipboardText || "").trim();
   if (!text) return false;
 
-  const items = parseListmakerItems(localStorage.getItem(LISTMAKER_STORAGE_KEY));
+  const items = parseListmakerItems(
+    localStorage.getItem(LISTMAKER_STORAGE_KEY),
+  );
   console.log("[Hotkey][Connectivity] Preparing append", {
     textLength: text.length,
     previousCount: items.length,
@@ -276,7 +278,7 @@ async function openWindow(key) {
   console.log("openWindow called with key:", key);
 
   if (!isTauri.value) {
-    console.log("Not in Tauri environment, aborting");
+    console.log("Ooopsie we can't find ya, aborting");
     return;
   }
 
@@ -326,7 +328,7 @@ async function openWindow(key) {
         <li>
           <button
             type="button"
-            class="menu-link"
+            class="u-btn u-btn-lg u-btn-light menu-link"
             data-tauri-drag-region="false"
             @click="openWindow('timer')"
           >
@@ -336,17 +338,7 @@ async function openWindow(key) {
         <li>
           <button
             type="button"
-            class="menu-link"
-            data-tauri-drag-region="false"
-            @click="openWindow('widgetHeader')"
-          >
-            <SmilePlus :size="20" />
-          </button>
-        </li>
-        <li>
-          <button
-            type="button"
-            class="menu-link"
+            class="u-btn u-btn-lg u-btn-light menu-link"
             data-tauri-drag-region="false"
             @click="openWindow('taskmanager')"
           >
@@ -356,7 +348,7 @@ async function openWindow(key) {
         <li>
           <button
             type="button"
-            class="menu-link"
+            class="u-btn u-btn-lg u-btn-light menu-link"
             data-tauri-drag-region="false"
             @click="openWindow('dashboard')"
           >
@@ -366,7 +358,7 @@ async function openWindow(key) {
         <li>
           <button
             type="button"
-            class="menu-link"
+            class="u-btn u-btn-lg u-btn-light menu-link"
             data-tauri-drag-region="false"
             @click="openWindow('listmaker')"
           >
@@ -377,12 +369,8 @@ async function openWindow(key) {
     </nav>
   </div>
   <main v-else class="window-content">
-    <!-- Child window draggable header -->
-    <div class="child-window-header" data-tauri-drag-region>
-      <h2 class="child-window-title">{{ windowTitle }}</h2>
-    </div>
 
-    <!-- Child window content -->
+    <!-- WIDGET COMPONENT STYP -->
     <router-view v-slot="{ Component }">
       <component :is="Component" v-if="Component" />
       <div v-else style="padding: 20px; color: red">
@@ -436,26 +424,14 @@ async function openWindow(key) {
 .menu-link {
   -webkit-app-region: no-drag;
   width: fit-content;
-  padding: 16px 24px;
-  background: rgba(255, 255, 255, 0.95);
-  border: none;
-  border-radius: 12px;
   font-size: 1.1rem;
-  font-weight: 600;
-  color: #333;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  font-family: inherit;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 .menu-link:hover {
-  background: white;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
 .menu-link:active {

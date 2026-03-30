@@ -297,9 +297,9 @@ onMounted(() => {
     <div class="braindump-container widget-glass-container">
       <!-- Header -->
       <div class="header" v-if="!distractionFreeMode">
-        <h1>��� Brain Dump</h1>
+        <h1>Brain Dump</h1>
         <p class="subtitle">
-          Capture thoughts without judgment • Use #tags to organize
+          Capture thoughts without judgment 
         </p>
 
         <!-- View Mode Switcher -->
@@ -308,13 +308,13 @@ onMounted(() => {
             @click="viewMode = 'freeform'"
             :class="['view-btn', { active: viewMode === 'freeform' }]"
           >
-            ✍️ Freeform
+            Write
           </button>
           <button
             @click="viewMode = 'list'"
             :class="['view-btn', { active: viewMode === 'list' }]"
           >
-            ��� Entries
+            Entries
           </button>
         </div>
       </div>
@@ -344,7 +344,7 @@ onMounted(() => {
           v-model="notes"
           :placeholder="
             currentPrompt ||
-            'Let your thoughts flow freely... Use #tags to categorize (e.g., #todo #idea #worry)'
+            'Let your thoughts flow freely...'
           "
           class="braindump-textarea widget-input-base"
           :class="[`size-${textSize}`, `spacing-${lineSpacing}`]"

@@ -399,8 +399,9 @@ async function openWindow(key) {
   display: flex;
   flex-direction: column;
   background: var(--widget-gradient-main);
-  overflow: hidden;
+  overflow: auto;
   padding: 20px;
+  margin-bottom: 30px;
 }
 
 .topbar {

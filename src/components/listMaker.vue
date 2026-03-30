@@ -222,7 +222,7 @@ onUnmounted(() => {
   <section class="listmaker-root" data-tauri-drag-region>
     <header class="listmaker-header" data-tauri-drag-region>
       <h1>TBG</h1>
-      <div class="stats" data-tauri-drag-region="false">
+      <div class="stats" data-tauri-drag-region="true">
         <button class="u-btn u-btn-light" type="button" @click="addItem">
           <Plus :size="16" />
         </button>

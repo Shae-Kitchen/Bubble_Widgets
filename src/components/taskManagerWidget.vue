@@ -109,10 +109,15 @@ function switchView(view) {
 
 <style scoped>
 .task-manager-shell {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  padding: 18px;
   background: var(--widget-gradient-main);
+  color: var(--widget-text);
+  font-family: var(--widget-font-ui);
+  box-sizing: border-box;
 }
 
 .task-manager-header {
@@ -121,15 +126,19 @@ function switchView(view) {
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--widget-border-1);
+  padding: 12px;
+  border: 1px solid var(--widget-border-1);
+  border-radius: 12px;
   background: var(--widget-surface-1);
-  backdrop-filter: blur(10px);
 }
 
 .view-switch {
   display: flex;
   gap: 8px;
+}
+
+.view-switch :deep(button) {
+  border-radius: 999px;
 }
 
 .shared-filters {
@@ -145,9 +154,17 @@ function switchView(view) {
 .task-manager-content {
   flex: 1;
   min-height: 0;
+  border: 1px solid var(--widget-border-1);
+  border-radius: 12px;
+  background: var(--widget-surface-1);
+  overflow: hidden;
 }
 
 @media (max-width: 640px) {
+  .task-manager-shell {
+    padding: 12px;
+  }
+
   .task-manager-header {
     flex-direction: column;
     align-items: stretch;

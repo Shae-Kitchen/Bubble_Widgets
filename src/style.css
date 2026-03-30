@@ -427,8 +427,9 @@ h1 {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: clamp(16px, 3vw, 32px);
-  overflow-y: hidden;
+  padding: clamp(12px, 2.2vw, 18px);
+  overflow-x: hidden;
+  overflow-y: auto;
   height: 100%;
   transition: all 300ms ease;
   background: var(--widget-gradient-main);
@@ -441,8 +442,18 @@ h1 {
 
 .braindump-content .braindump-container {
   width: min(900px, 100%);
-  padding: clamp(24px, 4vw, 40px);
+  padding: clamp(18px, 2.6vw, 24px);
+  border-radius: 12px;
+  border: 1px solid var(--widget-border-1);
+  background: var(--widget-surface-1);
+  box-shadow: var(--widget-shadow-md);
   -webkit-app-region: drag;
+}
+
+.braindump-content .freeform-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .braindump-content.distraction-free .braindump-container {
@@ -467,7 +478,7 @@ h1 {
 
 .braindump-content .header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 14px;
 }
 
 .braindump-content h1 {
@@ -491,12 +502,12 @@ h1 {
 }
 
 .braindump-content .view-btn {
-  padding: 8px 20px;
-  border-radius: 20px;
+  padding: 6px 14px;
+  border-radius: 999px;
   border: 1px solid var(--widget-border-2);
-  background: var(--widget-surface-1);
+  background: var(--widget-surface-2);
   color: var(--widget-text);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
   transition: all var(--widget-transition);
@@ -516,14 +527,14 @@ h1 {
 .braindump-content .braindump-textarea {
   width: 100%;
   min-height: 350px;
-  padding: 20px;
-  border-radius: 16px;
+  padding: 18px;
+  border-radius: 12px;
   border: 1px solid var(--widget-border-1);
-  background: var(--widget-overlay-2);
+  background: var(--widget-surface-2);
   color: var(--widget-text);
   font-family: var(--widget-font-ui);
   resize: vertical;
-  box-shadow: var(--widget-shadow-md);
+  box-shadow: none;
   transition: all var(--widget-transition);
 }
 
@@ -560,9 +571,17 @@ h1 {
 
 .braindump-content .stats {
   display: flex;
-  gap: 16px;
+  gap: 8px;
+  flex-wrap: wrap;
   font-size: 0.85rem;
   color: var(--widget-text-faint);
+}
+
+.braindump-content .stats span {
+  border: 1px solid var(--widget-border-2);
+  background: var(--widget-surface-2);
+  border-radius: 999px;
+  padding: 4px 10px;
 }
 
 .braindump-content .last-saved {
@@ -608,7 +627,7 @@ h1 {
 
 .braindump-content .filter-bar {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 16px;
   flex-wrap: wrap;
 }

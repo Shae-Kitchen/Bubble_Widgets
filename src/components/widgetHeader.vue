@@ -163,7 +163,7 @@ function startTimedWriting() {
 
     if (timeRemaining.value <= 0) {
       stopTimedWriting();
-      alert("Set Completed");       
+      alert("Set Completed");
     }
   }, 1000);
 }
@@ -389,10 +389,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .widget-header-container {
   width: 100%;
-  height: 100vh;
-  overflow: hidden;
-  background: var(--widget-gradient-main);
-  padding: 20px;
+  overflow: visible;
+  padding: 0;
   box-sizing: border-box;
 }
 
